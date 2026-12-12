@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agendă</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --team-bar: #e5e7eb;
+      --team-border: #d1d5db;
+      --burgundy-soft: #f2e6ea;
+      --burgundy-border: #dec7cf;
+      --burgundy-text: #6b2d42;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 { font-size: 1.25rem; font-weight: 700; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    nav.tabs {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 20px auto 0;
+      padding: 0 20px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-2); }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-mic {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .btn-mic.listening {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger-ghost {
+      color: var(--danger);
+      border-color: transparent;
+      background: transparent;
+      padding: 4px 8px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .btn-danger-ghost:hover { background: #fef2f2; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(135px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .day-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .day-pill:hover { border-color: var(--primary); }
+
+    .day-pill.non-working {
+      background: var(--burgundy-soft);
+      border-color: var(--burgundy-border);
+    }
+
+    .day-pill.selected {
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .day-pill.non-working.selected {
+      background: #ebd8df;
+      border-color: var(--burgundy-text);
+      box-shadow: inset 0 0 0 1px var(--burgundy-text);
+    }
+
+    .day-pill.today .day-name::after {
+      content: " • Azi";
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .day-name { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+    .day-date { font-size: 0.95rem; font-weight: 700; margin: 2px 0; }
+    .day-count { font-size: 0.78rem; color: var(--muted); }
+    .day-holiday {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--burgundy-text);
+      margin-top: 3px;
+    }
+
+    .day-heading-banner.non-working {
+      background: var(--burgundy-soft);
+      border: 1px solid var(--burgundy-border);
+      color: var(--burgundy-text);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-iasi { background: #e0f2fe; color: #0369a1; }
+    .badge-buc { background: #fce7f3; color: #be185d; }
+    .badge-time { background: var(--warning-soft); color: var(--warning); }
+    .badge-done { background: var(--success-soft); color: var(--success); }
+    .badge-burgundy { background: var(--burgundy-soft); color: var(--burgundy-text); border: 1px solid var(--burgundy-border); }
+
+    .team-block {
+      border: 1px solid var(--team-border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: var(--surface-2);
+    }
+
+    .team-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--team-bar);
+      border: 1px solid var(--team-border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .client-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .client-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 4px;
+      border-radius: 6px;
+    }
+
+    .task-row:hover { background: var(--surface-2); }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .task-bullet {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: #fff;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .task-bullet:checked {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .task-bullet:checked::after {
+      content: "✓";
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -52%);
+    }
+
+    .task-title { font-size: 0.92rem; word-break: break-word; }
+    .task-meta { font-size: 0.78rem; color: var(--muted); }
+
+    .edit-box {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 6px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .edit-row-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sync-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .improvements-section {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dictation-status {
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .prompt-box {
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    .toast-container {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      font-size: 0.86rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      .header-inner { padding: 12px 14px; }
+      main { padding: 0 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Agendă</h1>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="btnEnableNotif">🔔 Notificări</button>
+        <button class="btn" id="btnRunRollover">↪ Reportează</button>
+        <button class="btn" id="btnUpdateApp">↻ Actualizare</button>
+        <button class="btn" id="btnCloudSync">☁ Sincronizează acum</button>
+        <button class="btn" id="btnImportSync">⬆ Încarcă sync</button>
+        <button class="btn btn-primary" id="btnExportSync">⬇ Salvează sync</button>
+        <input type="file" id="importSyncInput" accept=".json,application/json" style="display:none;" />
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="agenda">📅 Agendă & Săptămână</button>
+      <button class="tab-btn" data-tab="personal">🙋 Task-uri personale</button>
+      <button class="tab-btn" data-tab="history">📜 Istoric finalizate</button>
+      <button class="tab-btn" data-tab="teams">🛠️ Echipe / Feedback</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-agenda" class="view active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Zilele săptămânii</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="badge badge-burgundy">Weekend & libere legale</span>
+            <button class="btn" id="btnPrevWeek">← Săpt. anterioară</button>
+            <button class="btn" id="btnThisWeek">Azi</button>
+            <button class="btn" id="btnNextWeek">Săpt. următoare →</button>
+          </div>
+        </div>
+        <div class="week-strip" id="weekStrip"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div id="selectedDayHeading" class="day-heading-banner">Task-uri pe zi</div>
+          <select id="filterRegion" style="width:auto;">
+            <option value="ALL">Toate județele (Iași + București)</option>
+            <option value="Iași">Doar Iași</option>
+            <option value="București">Doar București</option>
+          </select>
+        </div>
+
+        <form id="addWorkTaskForm" class="grid-4" style="margin-bottom: 16px;">
+          <select id="workTaskTeam" required>
+            <option value="">Alege echipa de montaj...</option>
+          </select>
+          <input type="text" id="workTaskClient" placeholder="Nume client (ex: Vasile)" required />
+          <input type="text" id="workTaskTitle" placeholder="Task (ex: măsurători, buget)" required />
+          <div style="display:flex; gap:6px;">
+            <input type="time" id="workTaskTime" title="Ora (opțional)" />
+            <button type="submit" class="btn btn-primary" style="white-space:nowrap;">+ Adaugă</button>
+          </div>
+        </form>
+
+        <div id="agendaContent"></div>
+      </div>
+    </section>
+
+    <section id="tab-personal" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Task-urile mele personale</div>
+          <span class="badge badge-time" id="personalDayLabel"></span>
+        </div>
+
+        <form id="addPersonalForm" class="grid-4" style="margin-bottom: 16px;">
+          <input type="text" id="personalTitle" placeholder="Ce am eu de făcut..." required style="grid-column: span 2;" />
+          <input type="date" id="personalDate" required />
+          <div style="display:flex; gap:6px;">
+            <input type="time" id="personalTime" title="Ora (opțional)" />
+            <button type="submit" class="btn btn-primary" style="white-space:nowrap;">+ Salvează</button>
+          </div>
+        </form>
+
+        <div id="personalList"></div>
+      </div>
+    </section>
+
+    <section id="tab-history" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Istoric task-uri finalizate (pe echipă, zi și oră)</div>
+          <select id="historyFilterTeam" style="width:auto;">
+            <option value="ALL">Toate echipele</option>
+          </select>
+        </div>
+        <div id="historyContent"></div>
+      </div>
+    </section>
+
+    <section id="tab-teams" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Sincronizare automată prin Foi de calcul Google (Apps Script)</div>
+          <span class="badge badge-time" id="cloudSyncStatus">Neconectat</span>
+        </div>
+        <p class="task-meta" style="margin-bottom: 10px;">
+          Lipește aici URL-ul Aplicației web din Google Apps Script (`https://script.google.com/macros/s/.../exec`), apoi apasă <strong>Salvează URL</strong>. Modificările se vor trimite automat către foaia ta de calcul Google.
+        </p>
+        <div class="sync-row">
+          <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:240px;" />
+          <button type="button" class="btn btn-primary" id="btnSaveScriptUrl">Salvează URL</button>
+          <button type="button" class="btn" id="btnPullFromCloud">⬇ Preia din Google Sheet</button>
+          <button type="button" class="btn" id="btnPushToCloud">⬆ Trimite în Google Sheet</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Adaugă echipă de montaj (întâi Iași, apoi București — sau oricând)</div>
+        </div>
+        <form id="addTeamForm" class="grid-4">
+          <select id="teamRegion" required>
+            <option value="Iași">Județ: Iași</option>
+            <option value="București">Județ: București</option>
+          </select>
+          <input type="text" id="teamName" placeholder="Nume echipă (ex: Echipa 1 Iași)" required />
+          <input type="text" id="teamPhone" placeholder="Telefon (ex: 07xx xxx xxx)" />
+          <input type="text" id="teamWorkshop" placeholder="Locație atelier" />
+          <textarea id="teamFeedback" rows="2" placeholder="Feedback / observații (ex: e ok, e scump...)" style="grid-column: 1 / -2;"></textarea>
+          <button type="submit" class="btn btn-primary">+ Salvează echipa</button>
+        </form>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Echipe Iași</div>
+            <span class="badge badge-iasi" id="countIasi">0</span>
+          </div>
+          <div id="listIasi"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Echipe București</div>
+            <span class="badge badge-buc" id="countBuc">0</span>
+          </div>
+          <div id="listBuc"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="improvements-section" style="margin-top:0; padding-top:0; border-top:none;">
+          <div class="card-header">
+            <div class="card-title">Îmbunătățiri notate</div>
+          </div>
+          <p class="task-meta" style="margin-bottom: 10px;">
+            Notează sau dictează ce vrei să modificăm mai departe pe parcurs, apoi copiază cererea pentru chat.
+          </p>
+
+          <form id="addImprovementForm" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+            <textarea
+              id="improvementText"
+              rows="2"
+              placeholder="Scrie sau dictează o îmbunătățire..."
+              required
+            ></textarea>
+            <div class="dictation-status" id="dictationStatus"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-mic" id="btnDictate">🎤 Dictează</button>
+              <button type="submit" class="btn btn-primary">+ Adaugă îmbunătățire</button>
+              <button type="button" class="btn" id="btnCopyPrompt">📋 Copiază cererea</button>
+              <button type="button" class="btn" id="btnDownloadIdeas">⬇ Descarcă (.txt)</button>
+            </div>
+          </form>
+
+          <div id="improvementsList"></div>
+          <div class="prompt-box" id="generatedPromptBox"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const STORAGE_KEY = "agenda_montaj_iasi_buc_v1";
+    const SCRIPT_URL_KEY = "agenda_google_script_url_v1";
+    const notifiedKeys = new Set();
+
+    const todayISO = (d = new Date()) => {
+      const copy = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+      return copy.toISOString().slice(0, 10);
+    };
+
+    const addDaysISO = (iso, delta) => {
+      const [y, m, day] = iso.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, day + delta));
+      return dt.toISOString().slice(0, 10);
+    };
+
+    const formatRoDate = (iso) => {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return dt.toLocaleDateString("ro-RO", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        timeZone: "UTC"
+      });
+    };
+
+    const formatFullRoDate = (iso) => {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return dt.toLocaleDateString("ro-RO", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+      });
+    };
+
+    function getOrthodoxEasterISO(year) {
+      const a = year % 19;
+      const b = year % 7;
+      const c = year % 4;
+      const d = (19 * a + 16) % 30;
+      const e = (2 * c + 4 * b + 6 * d) % 7;
+      const f = (19 * a + 16) % 30 + e;
+      let month = 4;
+      let day = f + 3;
+      if (day > 30) {
+        month = 5;
+        day -= 30;
+      }
+      const julian = new Date(Date.UTC(year, month - 1, day));
+      const offsetDays = Math.floor(year / 100) - Math.floor(year / 400) - 2;
+      const gregorian = new Date(julian.getTime() + offsetDays * 86400000);
+      return gregorian.toISOString().slice(0, 10);
+    }
+
+    function getRomanianHolidayName(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const mmdd = `${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+      const fixedHolidays = {
+        "01-01": "Anul Nou",
+        "01-02": "Anul Nou (zi liberă)",
+        "01-06": "Boboteaza",
+        "01-07": "Sfântul Ioan Botezătorul",
+        "01-24": "Ziua Unirii Principatelor Române",
+        "05-01": "Ziua Muncii",
+        "06-01": "Ziua Copilului",
+        "08-15": "Adormirea Maicii Domnului",
+        "11-30": "Sfântul Andrei",
+        "12-01": "Ziua Națională a României",
+        "12-25": "Crăciunul (ziua 1)",
+        "12-26": "Crăciunul (ziua 2)"
+      };
+
+      if (fixedHolidays[mmdd]) return fixedHolidays[mmdd];
+
+      const easter = getOrthodoxEasterISO(y);
+      const movableHolidays = {
+        [addDaysISO(easter, -2)]: "Vinerea Mare",
+        [easter]: "Paștele (ziua 1)",
+        [addDaysISO(easter, 1)]: "Paștele (ziua 2)",
+        [addDaysISO(easter, 49)]: "Rusaliile (ziua 1)",
+        [addDaysISO(easter, 50)]: "Rusaliile (ziua 2)"
+      };
+
+      return movableHolidays[iso] || "";
+    }
+
+    function getDayNonWorkingInfo(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const dow = dt.getUTCDay();
+      const isWeekend = dow === 0 || dow === 6;
+      const holidayName = getRomanianHolidayName(iso);
+      const labels = [];
+      if (isWeekend) labels.push(dow === 6 ? "Sâmbătă" : "Duminică");
+      if (holidayName) labels.push(holidayName);
+      return {
+        isNonWorking: isWeekend || Boolean(holidayName),
+        label: labels.join(" • ")
+      };
+    }
+
+    const defaultState = () => ({
+      teams: [],
+      workTasks: [],
+      personalTasks: [],
+      history: [],
+      improvements: [],
+      lastRolloverDate: todayISO()
+    });
+
+    let state = loadState();
+    let scriptUrl = localStorage.getItem(SCRIPT_URL_KEY) || "";
+    let selectedDate = todayISO();
+    let weekAnchorDate = todayISO();
+    let editingWorkTaskId = null;
+    let editingPersonalTaskId = null;
+    let cloudSyncTimer = null;
+
+    const SpeechRecognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+
+    function updateCloudBadge(text, ok = false) {
+      const el = document.getElementById("cloudSyncStatus");
+      if (!el) return;
+      el.textContent = text;
+      el.className = ok ? "badge badge-done" : "badge badge-time";
+    }
+
+    async function pushToCloud(silent = false) {
+      if (!scriptUrl) {
+        if (!silent) showToast("Setează mai întâi URL-ul Apps Script la secțiunea Echipe / Feedback.");
+        return;
+      }
+      const sep = scriptUrl.includes("?") ? "&" : "?";
+      const url = `${scriptUrl}${sep}action=save&data=${encodeURIComponent(JSON.stringify(state))}`;
+      try {
+        updateCloudBadge("Se trimite...", false);
+        const res = await fetch(url, { method: "GET" });
+        const json = await res.json();
+        if (json && json.ok) {
+          const nowTime = new Date().toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+          updateCloudBadge(`Sincronizat ${nowTime}`, true);
+          if (!silent) showToast("Datele au fost salvate în Foi de calcul Google!");
+          return;
+        }
+        updateCloudBadge("Eroare salvare", false);
+        if (!silent) showToast("Google Sheet a răspuns cu o eroare la salvare.");
+      } catch {
+        try {
+          await fetch(url, { method: "GET", mode: "no-cors" });
+          const nowTime = new Date().toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+          updateCloudBadge(`Trimis ${nowTime} (fără confirmare CORS)`, true);
+          if (!silent) showToast("Cererea a fost trimisă către Google Sheet (verifică foaia DateAgenda).");
+        } catch {
+          updateCloudBadge("Eroare la trimitere", false);
+          if (!silent) showToast("Nu am putut trimite datele către Google Sheet.");
+        }
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      if (!scriptUrl) {
+        if (!silent) showToast("Setează mai întâi URL-ul Apps Script la secțiunea Echipe / Feedback.");
+        return;
+      }
+      try {
+        updateCloudBadge("Se preia...", false);
+        const res = await fetch(scriptUrl, { method: "GET" });
+        const json = await res.json();
+        if (json && json.ok && json.data && typeof json.data === "object") {
+          const currentLocalRaw = JSON.stringify(state);
+          const incomingRaw = JSON.stringify({ ...defaultState(), ...json.data });
+          if (currentLocalRaw !== incomingRaw) {
+            state = { ...defaultState(), ...json.data };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+            if (!silent) showToast("Datele au fost preluate din Foi de calcul Google.");
+          } else if (!silent) {
+            showToast("Datele sunt deja la zi.");
+          }
+          const nowTime = new Date().toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+          updateCloudBadge(`Conectat ${nowTime}`, true);
+        } else {
+          updateCloudBadge("Foaie goală / neinițializată", false);
+          if (!silent) showToast("Nu există încă date salvate în foaia Google.");
+        }
+      } catch {
+        updateCloudBadge("Verifică accesul URL", false);
+        if (!silent) showToast("Nu am putut citi datele din Google Sheet. Verifică linkul și accesul «Oricine».");
+      }
+    }
+
+    function scheduleAutoPush() {
+      if (!scriptUrl) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        pushToCloud(true);
+      }, 900);
+    }
+
+    function setupDictation() {
+      const btnDictate = document.getElementById("btnDictate");
+      const statusEl = document.getElementById("dictationStatus");
+      const textarea = document.getElementById("improvementText");
+
+      if (!SpeechRecognitionClass) {
+        btnDictate.addEventListener("click", () => {
+          textarea.focus();
+          statusEl.textContent = "Dictarea directă din browser nu este disponibilă aici — folosește microfonul de pe tastatura tabletei.";
+          showToast("Folosește microfonul de pe tastatura tabletei în caseta de text.");
+        });
+        return;
+      }
+
+      recognition = new SpeechRecognitionClass();
+      recognition.lang = "ro-RO";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      let baseTextBeforeSession = "";
+
+      recognition.onstart = () => {
+        isListening = true;
+        baseTextBeforeSession = textarea.value.trim();
+        btnDictate.classList.add("listening");
+        btnDictate.textContent = "⏹ Oprește dictarea";
+        statusEl.textContent = "Ascult... vorbește clar în română.";
+      };
+
+      recognition.onresult = (event) => {
+        let finalTranscript = "";
+        let interimTranscript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+        const spoken = (finalTranscript + interimTranscript).trim();
+        textarea.value = baseTextBeforeSession
+          ? `${baseTextBeforeSession} ${spoken}`.trim()
+          : spoken;
+      };
+
+      recognition.onerror = (event) => {
+        statusEl.textContent =
+          event.error === "not-allowed"
+            ? "Accesul la microfon a fost blocat. Permite microfonul pentru browser sau folosește microfonul tastaturii."
+            : "Nu am putut prelua vocea. Mai încearcă o dată sau folosește microfonul tastaturii.";
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        btnDictate.classList.remove("listening");
+        btnDictate.textContent = "🎤 Dictează";
+        if (textarea.value.trim()) {
+          statusEl.textContent = "Text dictat gata. Apasă «+ Adaugă îmbunătățire».";
+        }
+      };
+
+      btnDictate.addEventListener("click", () => {
+        if (!recognition) return;
+        if (isListening) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch {
+            statusEl.textContent = "Dictarea este deja activă.";
+          }
+        }
+      });
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      scheduleAutoPush();
+    }
+
+    function showToast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      document.getElementById("toastContainer").appendChild(el);
+      setTimeout(() => el.remove(), 5000);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".view").forEach((v) => {
+        v.classList.toggle("active", v.id === "tab-" + tabName);
+      });
+    }
+
+    function runRollover(manual = false) {
+      const today = todayISO();
+      let movedWork = 0;
+      let movedPersonal = 0;
+
+      const pendingWork = state.workTasks
+        .filter((t) => !t.done && t.date < today)
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.order ?? 0) - (b.order ?? 0));
+
+      for (const task of pendingWork) {
+        const existingTodayOrders = state.workTasks
+          .filter((t) => !t.done && t.date === today && t.teamId === task.teamId && t.client.toLowerCase() === task.client.toLowerCase())
+          .map((t) => t.order ?? 0);
+        const nextOrder = existingTodayOrders.length ? Math.max(...existingTodayOrders) + 1 : (task.order ?? 0);
+        task.date = today;
+        task.order = nextOrder;
+        movedWork++;
+      }
+
+      const pendingPersonal = state.personalTasks
+        .filter((t) => !t.done && t.date < today)
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.order ?? 0) - (b.order ?? 0));
+
+      for (const task of pendingPersonal) {
+        task.date = today;
+        movedPersonal++;
+      }
+
+      state.lastRolloverDate = today;
+      saveState();
+
+      if (manual || movedWork > 0 || movedPersonal > 0) {
+        showToast(`Reportare completă: ${movedWork} task-uri de lucru și ${movedPersonal} personale mutate pe ${formatRoDate(today)}.`);
+      }
+      renderAll();
+    }
+
+    function checkUpcomingNotifications() {
+      const now = new Date();
+      const today = todayISO(now);
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+      const candidates = [
+        ...state.workTasks
+          .filter((t) => !t.done && t.date === today && t.time)
+          .map((t) => {
+            const team = state.teams.find((tm) => tm.id === t.teamId);
+            return {
+              id: `work-${t.id}-${today}-${t.time}`,
+              time: t.time,
+              label: `[${team ? team.name : "Echipă"} • ${t.client}] ${t.title}`
+            };
+          }),
+        ...state.personalTasks
+          .filter((t) => !t.done && t.date === today && t.time)
+          .map((t) => ({
+            id: `pers-${t.id}-${today}-${t.time}`,
+            time: t.time,
+            label: `[Personal] ${t.title}`
+          }))
+      ];
+
+      for (const item of candidates) {
+        const [hh, mm] = item.time.split(":").map(Number);
+        const taskMinutes = hh * 60 + mm;
+        const diff = taskMinutes - currentMinutes;
+
+        if (diff > 0 && diff <= 30 && !notifiedKeys.has(item.id)) {
+          notifiedKeys.add(item.id);
+          const msg = `În ${diff} min (${item.time}): ${item.label}`;
+          showToast("⏰ " + msg);
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("Memento task (-30 min)", { body: msg });
+          }
+        }
+      }
+    }
+
+    function getWeekDays(anchorISO) {
+      const [y, m, d] = anchorISO.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const dayOfWeek = dt.getUTCDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = addDaysISO(anchorISO, diffToMonday);
+      return Array.from({ length: 7 }, (_, i) => addDaysISO(monday, i));
+    }
+
+    function renderWeekStrip() {
+      const strip = document.getElementById("weekStrip");
+      const days = getWeekDays(weekAnchorDate);
+      const today = todayISO();
+
+      strip.innerHTML = days
+        .map((iso) => {
+          const count = state.workTasks.filter((t) => !t.done && t.date === iso).length;
+          const dayInfo = getDayNonWorkingInfo(iso);
+          const classes = [
+            "day-pill",
+            dayInfo.isNonWorking ? "non-working" : "",
+            iso === selectedDate ? "selected" : "",
+            iso === today ? "today" : ""
+          ]
+            .filter(Boolean)
+            .join(" ");
+
+          return `
+            <button type="button" class="${classes}" data-date="${iso}">
+              <div class="day-name">${formatRoDate(iso).split(",")[0]}</div>
+              <div class="day-date">${iso.slice(8, 10)}.${iso.slice(5, 7)}</div>
+              <div class="day-count">${count} task-uri active</div>
+              ${dayInfo.label ? `<div class="day-holiday">${escapeHtml(dayInfo.label)}</div>` : ""}
+            </button>
+          `;
+        })
+        .join("");
+
+      strip.querySelectorAll(".day-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedDate = btn.dataset.date;
+          editingWorkTaskId = null;
+          renderAll();
+        });
+      });
+    }
+
+    function renderTeamSelects() {
+      const workSelect = document.getElementById("workTaskTeam");
+      const histSelect = document.getElementById("historyFilterTeam");
+      const currentWorkVal = workSelect.value;
+      const currentHistVal = histSelect.value;
+
+      const sortedTeams = [...state.teams].sort((a, b) => {
+        if (a.region !== b.region) return a.region === "Iași" ? -1 : 1;
+        return a.name.localeCompare(b.name, "ro");
+      });
+
+      workSelect.innerHTML =
+        `<option value="">Alege echipa de montaj...</option>` +
+        sortedTeams.map((t) => `<option value="${t.id}">[${t.region}] ${escapeHtml(t.name)}</option>`).join("");
+
+      histSelect.innerHTML =
+        `<option value="ALL">Toate echipele</option>` +
+        sortedTeams.map((t) => `<option value="${t.id}">[${t.region}] ${escapeHtml(t.name)}</option>`).join("");
+
+      if (currentWorkVal) workSelect.value = currentWorkVal;
+      if (currentHistVal) histSelect.value = currentHistVal;
+    }
+
+    function startEditWorkTask(taskId) {
+      editingWorkTaskId = taskId;
+      renderAgenda();
+      const input = document.getElementById(`edit-work-title-${taskId}`);
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }
+
+    function cancelEditWorkTask() {
+      editingWorkTaskId = null;
+      renderAgenda();
+    }
+
+    function saveEditWorkTask(taskId) {
+      const task = state.workTasks.find((t) => t.id === taskId);
+      if (!task) return;
+      const titleInput = document.getElementById(`edit-work-title-${taskId}`);
+      const timeInput = document.getElementById(`edit-work-time-${taskId}`);
+      const newTitle = titleInput ? titleInput.value.trim() : "";
+      if (!newTitle) {
+        showToast("Textul task-ului nu poate fi gol.");
+        return;
+      }
+      task.title = newTitle;
+      task.time = timeInput ? timeInput.value : "";
+      editingWorkTaskId = null;
+      saveState();
+      showToast("Task actualizat (rămâne activ în agendă).");
+      renderAll();
+    }
+
+    function renderAgenda() {
+      const headingEl = document.getElementById("selectedDayHeading");
+      const dayInfo = getDayNonWorkingInfo(selectedDate);
+      headingEl.textContent = dayInfo.label
+        ? `${formatFullRoDate(selectedDate)} (${dayInfo.label})`
+        : formatFullRoDate(selectedDate);
+      headingEl.classList.toggle("non-working", dayInfo.isNonWorking);
+
+      const regionFilter = document.getElementById("filterRegion").value;
+      const container = document.getElementById("agendaContent");
+
+      const dayTasks = state.workTasks
+        .filter((t) => !t.done && t.date === selectedDate)
+        .filter((t) => {
+          if (regionFilter === "ALL") return true;
+          const team = state.teams.find((tm) => tm.id === t.teamId);
+          return team && team.region === regionFilter;
+        })
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+      if (!dayTasks.length) {
+        container.innerHTML = `<div class="empty-state">Nu ai task-uri active pe ${formatRoDate(selectedDate)} pentru filtrul selectat.</div>`;
+        return;
+      }
+
+      const byTeam = new Map();
+      for (const task of dayTasks) {
+        if (!byTeam.has(task.teamId)) byTeam.set(task.teamId, new Map());
+        const byClient = byTeam.get(task.teamId);
+        const clientKey = task.client.trim();
+        if (!byClient.has(clientKey)) byClient.set(clientKey, []);
+        byClient.get(clientKey).push(task);
+      }
+
+      let html = "";
+      for (const [teamId, clientsMap] of byTeam.entries()) {
+        const team = state.teams.find((t) => t.id === teamId);
+        const teamName = team ? team.name : "Echipă ștearsă";
+        const region = team ? team.region : "";
+        const badgeClass = region === "București" ? "badge-buc" : "badge-iasi";
+
+        html += `
+          <div class="team-block">
+            <div class="team-header">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <strong>${escapeHtml(teamName)}</strong>
+                ${region ? `<span class="badge ${badgeClass}">${escapeHtml(region)}</span>` : ""}
+              </div>
+              <span class="task-meta">${team?.phone ? `📞 ${escapeHtml(team.phone)}` : ""}</span>
+            </div>
+        `;
+
+        for (const [clientName, tasks] of clientsMap.entries()) {
+          html += `
+            <div class="client-block">
+              <div class="client-name"><span>👤 Client: ${escapeHtml(clientName)}</span></div>
+          `;
+          for (const task of tasks) {
+            if (editingWorkTaskId === task.id) {
+              html += `
+                <div class="edit-box">
+                  <input
+                    type="text"
+                    id="edit-work-title-${task.id}"
+                    value="${escapeHtml(task.title)}"
+                    placeholder="Modifică sau adaugă detalii la task..."
+                  />
+                  <div class="edit-row-controls">
+                    <input
+                      type="time"
+                      id="edit-work-time-${task.id}"
+                      value="${escapeHtml(task.time || "")}"
+                      style="width:auto;"
+                    />
+                    <button type="button" class="btn btn-sm btn-primary" onclick="saveEditWorkTask('${task.id}')">Salvează</button>
+                    <button type="button" class="btn btn-sm" onclick="cancelEditWorkTask()">Anulează</button>
+                  </div>
+                </div>
+              `;
+            } else {
+              html += `
+                <div class="task-row">
+                  <div class="task-left">
+                    <input type="checkbox" class="task-bullet" title="Bifează ca finalizat (mută în istoric)" onchange="completeWorkTask('${task.id}')" />
+                    <div>
+                      <div class="task-title">${escapeHtml(task.title)}</div>
+                      <div class="task-meta">${task.time ? `🕒 Ora ${escapeHtml(task.time)} (notificare la -30 min)` : "Fără oră fixă"}</div>
+                    </div>
+                  </div>
+                  <div class="task-actions">
+                    <button type="button" class="btn btn-sm" title="Modifică textul fără să bifezi" onclick="startEditWorkTask('${task.id}')">✎ Editează</button>
+                    <button type="button" class="btn-danger-ghost" title="Șterge" onclick="deleteWorkTask('${task.id}')">✕</button>
+                  </div>
+                </div>
+              `;
+            }
+          }
+          html += `</div>`;
+        }
+        html += `</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function completeWorkTask(taskId) {
+      if (editingWorkTaskId === taskId) editingWorkTaskId = null;
+      const idx = state.workTasks.findIndex((t) => t.id === taskId);
+      if (idx === -1) return;
+      const [task] = state.workTasks.splice(idx, 1);
+      const team = state.teams.find((t) => t.id === task.teamId);
+
+      state.history.unshift({
+        id: "h-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        category: "work",
+        teamId: task.teamId,
+        teamName: team ? team.name : "Echipă",
+        region: team ? team.region : "",
+        client: task.client,
+        title: task.title,
+        scheduledDate: task.date,
+        completedAt: new Date().toISOString()
+      });
+
+      saveState();
+      showToast(`Finalizat: "${task.title}" (${task.client}) — salvat în istoric.`);
+      renderAll();
+    }
+
+    function deleteWorkTask(taskId) {
+      if (editingWorkTaskId === taskId) editingWorkTaskId = null;
+      state.workTasks = state.workTasks.filter((t) => t.id !== taskId);
+      saveState();
+      renderAll();
+    }
+
+    function startEditPersonalTask(taskId) {
+      editingPersonalTaskId = taskId;
+      renderPersonal();
+      const input = document.getElementById(`edit-pers-title-${taskId}`);
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }
+
+    function cancelEditPersonalTask() {
+      editingPersonalTaskId = null;
+      renderPersonal();
+    }
+
+    function saveEditPersonalTask(taskId) {
+      const task = state.personalTasks.find((t) => t.id === taskId);
+      if (!task) return;
+      const titleInput = document.getElementById(`edit-pers-title-${taskId}`);
+      const dateInput = document.getElementById(`edit-pers-date-${taskId}`);
+      const timeInput = document.getElementById(`edit-pers-time-${taskId}`);
+      const newTitle = titleInput ? titleInput.value.trim() : "";
+      if (!newTitle) {
+        showToast("Textul task-ului personal nu poate fi gol.");
+        return;
+      }
+      task.title = newTitle;
+      if (dateInput && dateInput.value) task.date = dateInput.value;
+      task.time = timeInput ? timeInput.value : "";
+      editingPersonalTaskId = null;
+      saveState();
+      showToast("Task personal actualizat.");
+      renderAll();
+    }
+
+    function renderPersonal() {
+      document.getElementById("personalDayLabel").textContent = `Zi selectată în agendă: ${formatRoDate(selectedDate)}`;
+      const listEl = document.getElementById("personalList");
+      const tasks = state.personalTasks
+        .filter((t) => !t.done)
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || ""));
+
+      if (!tasks.length) {
+        listEl.innerHTML = `<div class="empty-state">Nu ai task-uri personale active.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = tasks
+        .map((t) => {
+          if (editingPersonalTaskId === t.id) {
+            return `
+              <div class="edit-box">
+                <input
+                  type="text"
+                  id="edit-pers-title-${t.id}"
+                  value="${escapeHtml(t.title)}"
+                  placeholder="Modifică sau adaugă detalii..."
+                />
+                <div class="edit-row-controls">
+                  <input type="date" id="edit-pers-date-${t.id}" value="${escapeHtml(t.date)}" style="width:auto;" />
+                  <input type="time" id="edit-pers-time-${t.id}" value="${escapeHtml(t.time || "")}" style="width:auto;" />
+                  <button type="button" class="btn btn-sm btn-primary" onclick="saveEditPersonalTask('${t.id}')">Salvează</button>
+                  <button type="button" class="btn btn-sm" onclick="cancelEditPersonalTask()">Anulează</button>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="task-row" style="border-bottom:1px solid var(--border);">
+              <div class="task-left">
+                <input type="checkbox" class="task-bullet" onchange="completePersonalTask('${t.id}')" />
+                <div>
+                  <div class="task-title">${escapeHtml(t.title)}</div>
+                  <div class="task-meta">📅 ${formatRoDate(t.date)} ${t.time ? `• 🕒 ${escapeHtml(t.time)}` : ""}</div>
+                </div>
+              </div>
+              <div class="task-actions">
+                <button type="button" class="btn btn-sm" title="Modifică textul fără să bifezi" onclick="startEditPersonalTask('${t.id}')">✎ Editează</button>
+                <button type="button" class="btn-danger-ghost" onclick="deletePersonalTask('${t.id}')">✕</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function completePersonalTask(taskId) {
+      if (editingPersonalTaskId === taskId) editingPersonalTaskId = null;
+      const idx = state.personalTasks.findIndex((t) => t.id === taskId);
+      if (idx === -1) return;
+      const [task] = state.personalTasks.splice(idx, 1);
+
+      state.history.unshift({
+        id: "h-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        category: "personal",
+        teamId: null,
+        teamName: "Task personal",
+        region: "",
+        client: "-",
+        title: task.title,
+        scheduledDate: task.date,
+        completedAt: new Date().toISOString()
+      });
+
+      saveState();
+      showToast(`Task personal finalizat: "${task.title}"`);
+      renderAll();
+    }
+
+    function deletePersonalTask(taskId) {
+      if (editingPersonalTaskId === taskId) editingPersonalTaskId = null;
+      state.personalTasks = state.personalTasks.filter((t) => t.id !== taskId);
+      saveState();
+      renderAll();
+    }
+
+    function renderHistory() {
+      const filterTeam = document.getElementById("historyFilterTeam").value;
+      const container = document.getElementById("historyContent");
+      const items = state.history.filter((h) => filterTeam === "ALL" || h.teamId === filterTeam);
+
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-state">Încă nu există task-uri bifate în istoric.</div>`;
+        return;
+      }
+
+      const grouped = new Map();
+      for (const item of items) {
+        const key = item.category === "personal" ? "PERSONAL" : (item.teamId || "UNKNOWN");
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(item);
+      }
+
+      let html = "";
+      for (const [key, list] of grouped.entries()) {
+        const headerTitle =
+          key === "PERSONAL"
+            ? "🙋 Task-uri personale finalizate"
+            : `🛠️ ${escapeHtml(list[0].teamName)} ${list[0].region ? `(${escapeHtml(list[0].region)})` : ""}`;
+
+        html += `
+          <div class="team-block">
+            <div class="team-header">
+              <strong>${headerTitle}</strong>
+              <span class="badge badge-done">${list.length} finalizate</span>
+            </div>
+        `;
+
+        for (const h of list) {
+          const dt = new Date(h.completedAt);
+          const dateStr = dt.toLocaleDateString("ro-RO", { day: "2-digit", month: "2-digit", year: "numeric" });
+          const timeStr = dt.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+
+          html += `
+            <div class="task-row">
+              <div class="task-left">
+                <span class="badge badge-done">✓</span>
+                <div>
+                  <div class="task-title">${h.category === "work" ? `<strong>${escapeHtml(h.client)}:</strong> ` : ""}${escapeHtml(h.title)}</div>
+                  <div class="task-meta">Rezolvat pe <strong>${dateStr}</strong> la ora <strong>${timeStr}</strong></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderTeams() {
+      const iasiTeams = state.teams.filter((t) => t.region === "Iași");
+      const bucTeams = state.teams.filter((t) => t.region === "București");
+      document.getElementById("countIasi").textContent = iasiTeams.length;
+      document.getElementById("countBuc").textContent = bucTeams.length;
+
+      const renderCardList = (arr, emptyMsg) => {
+        if (!arr.length) return `<div class="empty-state">${emptyMsg}</div>`;
+        return arr
+          .map(
+            (t) => `
+            <div class="client-block">
+              <div class="client-name">
+                <span>${escapeHtml(t.name)}</span>
+                <button class="btn-danger-ghost" onclick="deleteTeam('${t.id}')">Șterge</button>
+              </div>
+              <div class="task-meta" style="margin-bottom:6px;">
+                📞 Telefon: <strong>${escapeHtml(t.phone || "necompletat")}</strong> • 🏭 Atelier: <strong>${escapeHtml(t.workshop || "necompletat")}</strong>
+              </div>
+              <label class="task-meta" style="display:block; margin-bottom:4px;">Feedback / notițe:</label>
+              <textarea rows="2" onchange="updateTeamFeedback('${t.id}', this.value)" placeholder="Ex: e ok, e scump...">${escapeHtml(t.feedback || "")}</textarea>
+            </div>
+          `
+          )
+          .join("");
+      };
+
+      document.getElementById("listIasi").innerHTML = renderCardList(iasiTeams, "Nicio echipă adăugată pe Iași încă.");
+      document.getElementById("listBuc").innerHTML = renderCardList(bucTeams, "Nicio echipă adăugată pe București încă.");
+    }
+
+    function buildGeminiPrompt() {
+      const ideas = state.improvements.map((item, idx) => `${idx + 1}. ${item.text}`).join("\n");
+      return [
+        "Te rog să îmi actualizezi aplicația HTML «Agendă» cu următoarele îmbunătățiri notate de mine:",
+        ideas || "(Încă nu am adăugat o idee nouă în listă.)",
+        "",
+        "Păstrează funcțiile existente: echipe pe Iași și București, grupare pe echipă -> client -> task-uri cu bulină, editare task-uri active fără bifare, programare pe zile/ore, notificări la -30 min, reportare automată a task-urilor nerezolvate, task-uri personale, istoric cu zi și oră, echipe / feedback, weekend și zile libere legale marcate discret, sincronizare Google Apps Script și import/export JSON."
+      ].join("\n");
+    }
+
+    function renderImprovements() {
+      const listEl = document.getElementById("improvementsList");
+      const promptBox = document.getElementById("generatedPromptBox");
+
+      if (!state.improvements.length) {
+        listEl.innerHTML = `<div class="empty-state">Nu ai notat încă nicio îmbunătățire.</div>`;
+      } else {
+        listEl.innerHTML = state.improvements
+          .map(
+            (item) => `
+            <div class="client-block">
+              <div class="client-name">
+                <span>💡 ${escapeHtml(item.text)}</span>
+                <button class="btn-danger-ghost" onclick="deleteImprovement('${item.id}')">✕</button>
+              </div>
+              <div class="task-meta">Adăugat la ${escapeHtml(item.createdLabel || "")}</div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      promptBox.textContent = buildGeminiPrompt();
+    }
+
+    function deleteImprovement(id) {
+      state.improvements = state.improvements.filter((i) => i.id !== id);
+      saveState();
+      renderImprovements();
+    }
+
+    function updateTeamFeedback(teamId, val) {
+      const t = state.teams.find((tm) => tm.id === teamId);
+      if (!t) return;
+      t.feedback = val;
+      saveState();
+      showToast(`Feedback salvat pentru ${t.name}.`);
+    }
+
+    function deleteTeam(teamId) {
+      state.teams = state.teams.filter((t) => t.id !== teamId);
+      saveState();
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      renderWeekStrip();
+      renderTeamSelects();
+      renderAgenda();
+      renderPersonal();
+      renderHistory();
+      renderTeams();
+      renderImprovements();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("btnSaveScriptUrl").addEventListener("click", async () => {
+      const val = document.getElementById("scriptUrlInput").value.trim();
+      scriptUrl = val;
+      localStorage.setItem(SCRIPT_URL_KEY, scriptUrl);
+      if (scriptUrl) {
+        updateCloudBadge("Conectat", true);
+        showToast("URL salvat! Trimit datele curente în Google Sheet...");
+        await pushToCloud(false);
+      } else {
+        updateCloudBadge("Neconectat", false);
+        showToast("URL șters.");
+      }
+    });
+
+    document.getElementById("btnPullFromCloud").addEventListener("click", () => pullFromCloud(false));
+    document.getElementById("btnPushToCloud").addEventListener("click", () => pushToCloud(false));
+    document.getElementById("btnCloudSync").addEventListener("click", () => pushToCloud(false));
+
+    document.getElementById("btnUpdateApp").addEventListener("click", async () => {
+      saveState();
+      if (scriptUrl) {
+        await pullFromCloud(true);
+      }
+      window.location.reload();
+    });
+
+    document.getElementById("addImprovementForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (isListening && recognition) recognition.stop();
+      const input = document.getElementById("improvementText");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      state.improvements.unshift({
+        id: "imp-" + Date.now(),
+        text,
+        createdLabel: now.toLocaleString("ro-RO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+      });
+
+      saveState();
+      input.value = "";
+      document.getElementById("dictationStatus").textContent = "";
+      showToast("Îmbunătățirea a fost salvată.");
+      renderImprovements();
+    });
+
+    document.getElementById("btnCopyPrompt").addEventListener("click", async () => {
+      const promptText = buildGeminiPrompt();
+      try {
+        await navigator.clipboard.writeText(promptText);
+        showToast("Cererea a fost copiată! Lipește-o în conversație.");
+      } catch {
+        const box = document.getElementById("generatedPromptBox");
+        const range = document.createRange();
+        range.selectNodeContents(box);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        showToast("Selectează textul încadrat și apasă Copiază.");
+      }
+    });
+
+    document.getElementById("btnDownloadIdeas").addEventListener("click", () => {
+      const blob = new Blob([buildGeminiPrompt()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `imbunatatiri-agenda-${todayISO()}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Fișierul (.txt) a fost descărcat.");
+    });
+
+    document.getElementById("btnPrevWeek").addEventListener("click", () => {
+      weekAnchorDate = addDaysISO(weekAnchorDate, -7);
+      renderWeekStrip();
+    });
+
+    document.getElementById("btnNextWeek").addEventListener("click", () => {
+      weekAnchorDate = addDaysISO(weekAnchorDate, 7);
+      renderWeekStrip();
+    });
+
+    document.getElementById("btnThisWeek").addEventListener("click", () => {
+      weekAnchorDate = todayISO();
+      selectedDate = todayISO();
+      editingWorkTaskId = null;
+      renderAll();
+    });
+
+    document.getElementById("filterRegion").addEventListener("change", renderAgenda);
+    document.getElementById("historyFilterTeam").addEventListener("change", renderHistory);
+
+    document.getElementById("addTeamForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const region = document.getElementById("teamRegion").value;
+      const name = document.getElementById("teamName").value.trim();
+      const phone = document.getElementById("teamPhone").value.trim();
+      const workshop = document.getElementById("teamWorkshop").value.trim();
+      const feedback = document.getElementById("teamFeedback").value.trim();
+      if (!name) return;
+
+      state.teams.push({
+        id: "tm-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        region,
+        name,
+        phone,
+        workshop,
+        feedback
+      });
+
+      saveState();
+      e.target.reset();
+      showToast(`Echipa "${name}" (${region}) a fost adăugată.`);
+      renderAll();
+    });
+
+    document.getElementById("addWorkTaskForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const teamId = document.getElementById("workTaskTeam").value;
+      const client = document.getElementById("workTaskClient").value.trim();
+      const title = document.getElementById("workTaskTitle").value.trim();
+      const time = document.getElementById("workTaskTime").value;
+      if (!teamId || !client || !title) return;
+
+      const sameClientOrders = state.workTasks
+        .filter((t) => t.date === selectedDate && t.teamId === teamId && t.client.toLowerCase() === client.toLowerCase())
+        .map((t) => t.order ?? 0);
+      const nextOrder = sameClientOrders.length ? Math.max(...sameClientOrders) + 1 : 0;
+
+      state.workTasks.push({
+        id: "wt-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        teamId,
+        client,
+        title,
+        date: selectedDate,
+        time,
+        done: false,
+        order: nextOrder
+      });
+
+      saveState();
+      document.getElementById("workTaskTitle").value = "";
+      document.getElementById("workTaskTime").value = "";
+      showToast(`Adăugat la ${client} pe ${formatRoDate(selectedDate)}.`);
+      renderAll();
+    });
+
+    document.getElementById("addPersonalForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("personalTitle").value.trim();
+      const date = document.getElementById("personalDate").value || selectedDate;
+      const time = document.getElementById("personalTime").value;
+      if (!title) return;
+
+      state.personalTasks.push({
+        id: "pt-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        title,
+        date,
+        time,
+        done: false
+      });
+
+      saveState();
+      e.target.reset();
+      document.getElementById("personalDate").value = selectedDate;
+      showToast("Task personal salvat.");
+      renderAll();
+    });
+
+    document.getElementById("btnRunRollover").addEventListener("click", () => runRollover(true));
+
+    document.getElementById("btnEnableNotif").addEventListener("click", async () => {
+      if (!("Notification" in window)) {
+        showToast("Browserul nu suportă notificări native, dar vei primi alerte vizuale când pagina este deschisă.");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      showToast(perm === "granted" ? "Notificările la -30 min sunt activate!" : "Notificările nu au fost permise.");
+    });
+
+    document.getElementById("btnExportSync").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `agenda-sync-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Fișier de sincronizare salvat (.json).");
+    });
+
+    document.getElementById("btnImportSync").addEventListener("click", () => {
+      document.getElementById("importSyncInput").click();
+    });
+
+    document.getElementById("importSyncInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          state = { ...defaultState(), ...parsed };
+          saveState();
+          showToast("Datele au fost actualizate din fișierul de sincronizare!");
+          renderAll();
+        } catch {
+          showToast("Fișierul ales nu este un backup JSON valid.");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    setupDictation();
+    document.getElementById("scriptUrlInput").value = scriptUrl;
+    document.getElementById("personalDate").value = todayISO();
+
+    if (state.lastRolloverDate < todayISO()) {
+      runRollover(false);
+    } else {
+      renderAll();
+    }
+
+    if (scriptUrl) {
+      updateCloudBadge("Conectat", true);
+      pullFromCloud(true);
+    }
+
+    setInterval(() => {
+      if (scriptUrl && !editingWorkTaskId && !editingPersonalTaskId && document.visibilityState === "visible") {
+        pullFromCloud(true);
+      }
+    }, 30 * 1000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (scriptUrl && document.visibilityState === "visible" && !editingWorkTaskId && !editingPersonalTaskId) {
+        pullFromCloud(true);
+      }
+    });
+
+    checkUpcomingNotifications();
+    setInterval(checkUpcomingNotifications, 60 * 1000);
+  </script>
+</body>
+</html>
